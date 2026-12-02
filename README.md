@@ -56,7 +56,7 @@ LV
 There are 2 main ways that you can enforce password policies.
 
 1) Configure the maximum number of days that a password can be used
-To achieve this In Debian/Ubuntu, you need to modify the /etc/login.defs file and be on the lookout for the PASS_MAX_DAYS attribute.
+To achieve this In Debian/Ubuntu, you need to modify the `/etc/login.defs` file and be on the lookout for the PASS_MAX_DAYS attribute.
 - PASS_MAX_DAYS
 - PASS_MIN_DAYS
 - PASS_WARN_AGE
@@ -151,10 +151,11 @@ Delete rule by its name eg.:
 Current configuration:
 
 #### Cron
-A Cron Job is a Linux program that allows users to schedule the execution of a piece of software, often in the form of a shell script or a compiled executable. 
+A Cron Job is a Linux program that allows users to schedule the execution of a piece of software, often in the form of a shell script or a compiled executable.
 
 A basic crontab entry looks something like this, with the cron job schedule first, followed by the command to run:
 
+@reboot /usr/local/bin/monitoring.sh - runs monitoring script at system startup.
 */10    *    *    *    *   /usr/local/bin/monitoring.sh - runs monitoring script every 10 mins.
 
 The file `/etc/crontab` is a system-generated file containing shortcut commands designed to check for cron table entries in the following directories: /etc/cron.hourly, /etc/cron.daily, /etc/cron.weekly, and /etc/cron.monthly. 
@@ -166,6 +167,10 @@ crontab -e
 
 #### AppArmor
 do czego służy, profile ograniczające dostęp programów, aktywność przy starcie i sposób sprawdzenia stanu.
+
+sudo aa-status
+systemctl is-enabled apparmor
+systemctl status apparmor
 
 #### Suricata
 IDS
@@ -231,10 +236,15 @@ Key Features:
 
 ## Instructions
 
-### Virtual Machine
-Jak uruchomić VM
-Jakie narzedzie virtualizacji jest wykorzystywane
-Jak odblokować szyfrowany dysk i zalogować się
+### Run the Virtual Machine
+Run the hypervisor:
+```bash
+virtualbox
+```
+then choose the virtual machine from `machines` tab and click on `start`.
+
+When prompted to provide the disk encryption password, enter the password.
+Then login as an existing user: urkamins.
 
 ### SSH connection
 
@@ -250,8 +260,21 @@ ssh -p 4242 username@remote_host
 ```
 
 ### Monitoring
+On a system startup and every 10 minutes a monitoring script is execued as a cron job. The script is located in `/usr/local/sbin/monitoring.sh`.
+The data displayed in a terminal:
 
-
+#Architecture: Linux urkamins42 6.12.113+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.113-1 (2026-10-15) x86_64 GNU/Linux
+#Physical CPU: 1
+#vCPU: 1
+#Memory Usage: 235/967MB (24.3%) 
+#Disk Usage: 1259MB/7GB (22%)
+#CPU load: 1%
+#Last boot: 2026-12-01 18:14:15
+#LVM use: YES
+#TCP Connections: 1 ESTABLISHED
+#User log: 1
+#Network: IP 192.168.1.14 (08:00:27:84:9f:c9)
+#Sudo: cmd
 
 ## Resources
 ### References
