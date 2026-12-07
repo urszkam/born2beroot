@@ -22,7 +22,7 @@ run_monitoring() {
 	users="$( who | awk '{print $1}' | sort -u | wc -l)"
 	ip="$(hostname -I | awk '{print $1}')"
 	mac="$(cat /sys/class/net/enp0s8/address)"
-	cmd=""
+	cmd="$(grep -c "COMMAND=" /var/log/sudo/sudo.log)"
 
 	msg="Broadcast message from $user@$hostname ($tty) ($datetime):
 #Architecture: $arch
