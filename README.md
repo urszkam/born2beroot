@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by urkamins*
+*This project has been created as part of the 42 curriculum by urkamins.*
 
 ## # Table of Contents
 - [Description](#description)
@@ -61,22 +61,20 @@ LVM is a tool for logical volume management which includes allocating disks, str
 With LVM, a hard drive or set of hard drives is allocated to one or more physical volumes. LVM physical volumes can be placed on other block devices which might span two or more disks.
 The physical volumes are combined into logical volumes, with the exception of the /boot partition. The /boot partition cannot be on a logical volume group because the boot loader cannot read it. If the root (/) partition is on a logical volume, create a separate /boot partition which is not a part of a volume group.  When "partitions" reach their full capacity, free space from the volume group can be added to the logical volume to increase the size of the partition. When a new hard drive is added to the system, it can be added to the volume group, and partitions that are logical volumes can be increased in size. 
 
-A Physical Volume is a raw storage device that has been initialized for use by LVM. It can be:
+A **Physical Volume** is a raw storage device that has been initialized for use by LVM. It can be:
 
-    A whole disk (/dev/sdb)
-    A disk partition (/dev/sdb1)
-    A RAID array device (/dev/md0)
-    A LUKS encrypted device (/dev/mapper/encrypted_data)
+- A whole disk (/dev/sdb)
+- A disk partition (/dev/sdb1)
+- A LUKS encrypted device (/dev/mapper/encrypted_data)
 When you initialize a PV, LVM writes metadata to it that identifies it as an LVM component and records the Volume Group it belongs to
 
-A Volume Group is a pool of storage assembled from one or more Physical Volumes. You can think of it as a virtual disk that LVM manages.
+A **Volume Group** is a pool of storage assembled from one or more Physical Volumes. You can think of it as a virtual disk that LVM manages.
 
 Key points about VGs:
+- A VG combines the storage from all its member PVs into one contiguous address space
+- You can add PVs to a VG at any time to expand the pool
 
-    A VG combines the storage from all its member PVs into one contiguous address space
-    You can add PVs to a VG at any time to expand the pool
-
-LV
+**Logical Volume** is what you actually format with a filesystem and mount. It's carved out of the free space in a Volume Group. This is the equivalent of a traditional partition, but with much more flexibility.
 
 ### Security policies
 
@@ -84,10 +82,12 @@ LV
 There are 2 main ways that you can enforce password policies.
 
 1) Configure the maximum number of days that a password can be used
-To achieve this In Debian/Ubuntu, you need to modify the `/etc/login.defs` file and be on the lookout for the PASS_MAX_DAYS attribute.
-- PASS_MAX_DAYS
-- PASS_MIN_DAYS
-- PASS_WARN_AGE
+To achieve this In Debian/Ubuntu, you need to modify the `/etc/login.defs` file.
+```text
+PASS_MAX_DAYS = 30
+PASS_MIN_DAYS = 2
+PASS_WARN_AGE = 7
+```
 
 2) Configure Password complexity with pam
 To enforce password complexity in Debian / Ubuntu systems, you need to install  the libpam-pwquality package:
@@ -95,16 +95,17 @@ To enforce password complexity in Debian / Ubuntu systems, you need to install  
 sudo apt install libpam-pwquality
 ```
 Once installed, head out to the `/etc/pam.d/common-password`
-- retry=3: This option will prompt the user 3 times before exiting and returning an error.
-- minlen=10: This specifies that the password cannot be less than 12 characters.
-- maxrepeat=3: This allows implies that only a maximum of 3 repeated characters can be included in the password.
-- ucredit=-1: The option requires at least one uppercase character in the password.
-- lcredit=-1: The option requires at least one lowercase character in the password.
-- dcredit=-1: This implies that the password should have at last a numeric character.
-- difok=7: This implies that only a  minimum of 7 character changes in the new password should be present in the old password.
-- reject_username: The option rejects a password if it consists of the username either in its normal way or in reverse.
-- enforce_for_root: This ensures that the password policies are adhered to root.
-
+```text
+retry=3     #This option will prompt the user 3 times before exiting and returning an error.
+minlen=10   #This specifies that the password cannot be less than 12 characters.
+maxrepeat=3 #This allows implies that only a maximum of 3 repeated characters can be included in the password.
+ucredit=-1  #The option requires at least one uppercase character in the password.
+lcredit=-1  #The option requires at least one lowercase character in the password.
+dcredit=-1  #This implies that the password should have at last a numeric character.
+difok=7     #This implies that only a  minimum of 7 character changes in the new password should be present in the old password.
+reject_username   #The option rejects a password if it consists of the username either in its normal way or in reverse.
+enforce_for_root  #This ensures that the password policies are adhered to root.
+```
 View password aging info
 ```bash
 sudo chage -l username
@@ -129,6 +130,17 @@ Path used for every command run from sudo. If you don't trust the people running
 
 - requiretty:
 If set, sudo will only run when the user is logged in to a real tty. When this flag is set, sudo can only be run from a login session and not via other means such as cron(8) or cgi-bin scripts. This flag is off by default.
+
+```sudoers
+Defaults passwd_tries=3
+Defaults requiretty
+Defaults badpass_message="Not exactly. Try one more time."
+Defaults logfile="/var/log/sudo/sudo.log"
+Defaults secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Defaults log_input
+Defaults log_output
+Defaults iolog_dir="/var/log/sudo"
+```
 
 ### User Management
 
@@ -163,7 +175,7 @@ However in most cases using root privileges for single command execution is enou
 sudo <command>
 ```
 
-A hostname is the label assigned to a system to identifies it. It is the system’s own name and is an identifier that the kernel and user processes use to distinguish the system from others. The hostname is set during installation and stored in one or more configuration files (such as /etc/hostname, /etc/hosts) so that it persists across reboots.
+A hostname is the label assigned to a system to identifies it. It is the system’s own name and is an identifier that the kernel and user processes use to distinguish the system from others. The hostname is set during installation and stored in one or more configuration files (such as `/etc/hostname`, `/etc/hosts`) so that it persists across reboots.
 To change the hostname it is sufficient to change the hostname with hostnamectl - no need to change it manually in any files.
 
 ```bash
@@ -189,31 +201,34 @@ Uncomplicatd Firewall is well suited for host-based firewall. Provides a command
 
 Allow ssh connections:
 ```bash
-    ufw allow ssh
+ufw allow ssh
 ```
 Deny traffic on specific port:
 ```bash
-    ufw deny 4242
+ufw deny 4242
 ```
 List all firewallrules:
 ```bash
-    ufw status numbered
+ufw status numbered
 ```
 Delete rule by its name eg.:
 ```bash
-    ufw delete allow ssh
+ufw delete allow ssh
 ```
 
 Current configuration:
+4242                       ALLOW       Anywhere
+4242 (v6)                  ALLOW       Anywhere (v6)
 
 #### Cron
 A Cron Job is a Linux program that allows users to schedule the execution of a piece of software, often in the form of a shell script or a compiled executable.
 
 A basic crontab entry looks something like this, with the cron job schedule first, followed by the command to run:
 
-- @reboot /usr/local/bin/monitoring.sh - runs monitoring script at system startup.
-- */10    *    *    *    *   /usr/local/bin/monitoring.sh - runs monitoring script every 10 mins.
-
+```text
+@reboot /usr/local/bin/monitoring.sh - runs monitoring script at system startup.
+*/10    *    *    *    *   /usr/local/bin/monitoring.sh - runs monitoring script every 10 mins.
+```
 The file `/etc/crontab` is a system-generated file containing shortcut commands designed to check for cron table entries in the following directories: /etc/cron.hourly, /etc/cron.daily, /etc/cron.weekly, and /etc/cron.monthly. 
 
 You can create a new crontab entry by using the crontab command. From the terminal, enter edit mode for your user’s crontab using the following command:
@@ -222,7 +237,7 @@ crontab -e
 ```
 
 #### AppArmor
-AppArmor is a Mandatory Access Control framework. When enabled, AppArmor confines programs according to a set of rules that specify what files a given program can access. This proactive approach helps protect the system against both known and unknown vulnerabilities. 
+AppArmor is a Mandatory Access Control framework. When enabled, AppArmor confines programs according to a set of rules that specify what files a given program can access. This proactive approach helps protect the system against both known and unknown vulnerabilities.
 
 ```bash
 sudo aa-status
@@ -350,7 +365,7 @@ On a system startup and every 10 minutes a monitoring script is execued as a cro
 The data displayed in a terminal:
 
 #Architecture: Linux urkamins42 6.12.113+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.113-1 (2026-10-15) x86_64 GNU/Linux - OS information
-#Physical CPU: 1
+#Physical CPU: 1 - sockets
 #vCPU: 1 - virtual CPU
 #Memory Usage: 235/967MB (24.3%) - RAM usage
 #Disk Usage: 1259MB/7GB (22%) - disk usage
