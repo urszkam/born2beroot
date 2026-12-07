@@ -46,8 +46,21 @@ LVM is a tool for logical volume management which includes allocating disks, str
 With LVM, a hard drive or set of hard drives is allocated to one or more physical volumes. LVM physical volumes can be placed on other block devices which might span two or more disks.
 The physical volumes are combined into logical volumes, with the exception of the /boot partition. The /boot partition cannot be on a logical volume group because the boot loader cannot read it. If the root (/) partition is on a logical volume, create a separate /boot partition which is not a part of a volume group.  When "partitions" reach their full capacity, free space from the volume group can be added to the logical volume to increase the size of the partition. When a new hard drive is added to the system, it can be added to the volume group, and partitions that are logical volumes can be increased in size. 
 
-PV
-VG
+A Physical Volume is a raw storage device that has been initialized for use by LVM. It can be:
+
+    A whole disk (/dev/sdb)
+    A disk partition (/dev/sdb1)
+    A RAID array device (/dev/md0)
+    A LUKS encrypted device (/dev/mapper/encrypted_data)
+When you initialize a PV, LVM writes metadata to it that identifies it as an LVM component and records the Volume Group it belongs to
+
+A Volume Group is a pool of storage assembled from one or more Physical Volumes. You can think of it as a virtual disk that LVM manages.
+
+Key points about VGs:
+
+    A VG combines the storage from all its member PVs into one contiguous address space
+    You can add PVs to a VG at any time to expand the pool
+
 LV
 
 ### Security policies
@@ -77,6 +90,11 @@ Once installed, head out to the `/etc/pam.d/common-password`
 - reject_username: The option rejects a password if it consists of the username either in its normal way or in reverse.
 - enforce_for_root: This ensures that the password policies are adhered to root.
 
+View password aging info
+```bash
+sudo chage -l username
+```
+
 #### Sudoers
 The sudoers policy plugin determines a user's sudo privileges. It is the default sudo policy plugin. The policy is driven by the `/etc/sudoers` file
 
@@ -103,6 +121,7 @@ A Linux user account is not just a label in a list. It gives a new user a login 
 
 ```bash
 sudo adduser urkamins
+sudo passwd username
 ```
 A primary group follows the account by default. Supplementary groups are the extra teams you attach to a user so shared access scales cleanly across multiple people and multiple projects.
 
@@ -110,9 +129,31 @@ A primary group follows the account by default. Supplementary groups are the ext
 sudo groupadd user42
 sudo usermod -aG user42 urkamins
 ```
-sudo group
-root
-hostname
+
+Add user to sudo group
+```bash
+sudo usermod -aG sudo username
+```
+
+Root is the name of the most powerful account on a Debian system. Root is sometimes referred to as the system's administrator or supervisor account.
+In case one needs to obtain root access for system administration, for example to start or stop services or to make configuration changes, there are ways to obtain root access using various desktop and terminal programs:
+- Login to a shell prompt as root
+- su allows you change your identity to root from a terminal
+```bash
+su -
+```
+
+However in most cases using root privileges for single command execution is enough:
+```bash
+sudo <command>
+```
+
+A hostname is the label assigned to a system to identifies it. It is the system’s own name and is an identifier that the kernel and user processes use to distinguish the system from others. The hostname is set during installation and stored in one or more configuration files (such as /etc/hostname, /etc/hosts) so that it persists across reboots.
+To change the hostname it is sufficient to change the hostname with hostnamectl - no need to change it manually in any files.
+
+```bash
+sudo hostnamectl set-hostname <hostname>
+```
 
 ### Services installed
 
@@ -155,8 +196,8 @@ A Cron Job is a Linux program that allows users to schedule the execution of a p
 
 A basic crontab entry looks something like this, with the cron job schedule first, followed by the command to run:
 
-@reboot /usr/local/bin/monitoring.sh - runs monitoring script at system startup.
-*/10    *    *    *    *   /usr/local/bin/monitoring.sh - runs monitoring script every 10 mins.
+- @reboot /usr/local/bin/monitoring.sh - runs monitoring script at system startup.
+- */10    *    *    *    *   /usr/local/bin/monitoring.sh - runs monitoring script every 10 mins.
 
 The file `/etc/crontab` is a system-generated file containing shortcut commands designed to check for cron table entries in the following directories: /etc/cron.hourly, /etc/cron.daily, /etc/cron.weekly, and /etc/cron.monthly. 
 
@@ -166,14 +207,36 @@ crontab -e
 ```
 
 #### AppArmor
-do czego służy, profile ograniczające dostęp programów, aktywność przy starcie i sposób sprawdzenia stanu.
+AppArmor is a Mandatory Access Control framework. When enabled, AppArmor confines programs according to a set of rules that specify what files a given program can access. This proactive approach helps protect the system against both known and unknown vulnerabilities. 
 
+```bash
 sudo aa-status
-systemctl is-enabled apparmor
 systemctl status apparmor
+```
 
 #### Suricata
-IDS
+Suricata is an open-source IDS/IPS and network monitoring engine widely used in enterprise security.
+
+```bash
+sudo apt install suricata -y
+```
+
+```bash
+sudo nano /etc/suricata/suricata.yaml
+```
+Modify the HOME_NET variable to reflect your network range and address family packet. For example:
+```bash
+vars:
+  address-groups:
+    HOME_NET: "[192.168.1.0/24]"
+...
+af-packet:
+  - interface: enp0s8
+```
+Then enable the service:
+```bash
+sudo systemctl enable --now suricata
+```
 
 ### Comparisons
 
@@ -263,18 +326,18 @@ ssh -p 4242 username@remote_host
 On a system startup and every 10 minutes a monitoring script is execued as a cron job. The script is located in `/usr/local/sbin/monitoring.sh`.
 The data displayed in a terminal:
 
-#Architecture: Linux urkamins42 6.12.113+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.113-1 (2026-10-15) x86_64 GNU/Linux
+#Architecture: Linux urkamins42 6.12.113+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.113-1 (2026-10-15) x86_64 GNU/Linux - OS information
 #Physical CPU: 1
-#vCPU: 1
-#Memory Usage: 235/967MB (24.3%) 
-#Disk Usage: 1259MB/7GB (22%)
-#CPU load: 1%
-#Last boot: 2026-12-01 18:14:15
-#LVM use: YES
-#TCP Connections: 1 ESTABLISHED
-#User log: 1
-#Network: IP 192.168.1.14 (08:00:27:84:9f:c9)
-#Sudo: cmd
+#vCPU: 1 - virtual CPU
+#Memory Usage: 235/967MB (24.3%) - RAM usage
+#Disk Usage: 1259MB/7GB (22%) - disk usage
+#CPU load: 1% - current CPU usage
+#Last boot: 2026-12-01 18:14:15 - last boot time
+#LVM use: YES - whether partitions were created with LVM
+#TCP Connections: 1 ESTABLISHED - number of established tcp connections
+#User log: 1 - number of users logged in
+#Network: IP 192.168.1.14 (08:00:27:84:9f:c9) - VM's IPv4 and MAC address
+#Sudo: 26 - number of commands run with sudo
 
 ## Resources
 ### References
@@ -283,12 +346,16 @@ The data displayed in a terminal:
 https://betterstack.com/community/guides/linux/ufw-vs-firewalld/
 - [SSHD](https://www.geeksforgeeks.org/linux-unix/linux-ssh-server-sshd-configuration-and-security-options-with-examples/)
 - [SSH](https://www.ssh.com/academy/ssh)
-- https://www.ssh.com/academy/ssh/sshd_config
+- [sshd config file](https://www.ssh.com/academy/ssh/sshd_config)
+- [root](https://wiki.debian.org/Root)
 - [AppArmor](https://linuxsecurity.com/features/what-is-apparmor)
-https://tuxcare.com/blog/selinux-vs-apparmor/
+- [SELinux vs AppArmor](https://tuxcare.com/blog/selinux-vs-apparmor/)
 - [apt vs aptitude](https://www.linuxjournal.com/content/debian-package-management-aptitude-vs-apt-get-ubuntu)
-- [LVM](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/5/html/deployment_guide/ch-lvm)
+- [LVM](https://oneuptime.com/blog/post/2026-03-02-how-to-understand-lvm-concepts-pv-vg-lv-explained-for-ubuntu/view)
+- [LVM guide](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/5/html/deployment_guide/ch-lvm)
 - [Cron](https://www.geeksforgeeks.org/linux-unix/cron-command-in-linux-with-examples/)
+- [IDS setup](https://www.siberoloji.com/how-to-set-up-an-intrusion-detection-system-ids-in-debian-12/)
+- [Suricata](https://www.huntress.com/cybersecurity-101/topic/what-is-suricata)
 
 #### Security policies
 - [Setting up a password policy](https://www.server-world.info/en/note?os=Debian_13&p=pam&f=1)
