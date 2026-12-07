@@ -17,11 +17,12 @@
 
 
 ## Description
-This project consists of setting up a Debian Virtual Machine.
+This project consists of setting up a Debian Virtual Machine using LVM.
+
+The setup includes disk encryption, users and groups, password rules, sudo permissions, SSH access and a firewall.
+A monitoring script regularly displays system information.
 
 ### Debian
-Opis, advantages, disadvantages
-
 Debian is community-driven and free of commercial strings—the "baseline for stability." Its stable branch favors a mature, unchanging setup for long uptimes, and it is the foundation for many distros (including Ubuntu).
 
 Built by one of the largest volunteer communities and one of the oldest distros. Its philosophy is uncompromising: take however long it needs, but do not break.
@@ -32,6 +33,20 @@ Built by one of the largest volunteer communities and one of the oldest distros.
 
 Debian stable can ship older software. For desktop use where you want the latest language runtimes or GUI, Ubuntu is often newer and easier. Stability and newness are a trade-off.
 
+#### Advantages
+
+- Debian is stable and works well as a server.
+- It receives security updates while the release is supported.
+- APT makes it easy to install and update software.
+- It can run without a desktop and does not need many system resources.
+- It has a large community and plenty of documentation.
+
+#### Disadvantages
+
+- Some programs are older and may be missing newer features.
+- Getting the latest software can require additional steps.
+- Setting up a server can be difficult for beginners.
+- Some new hardware may not work without extra setup.
 
 ### Partitioning
 Disk Partitioning is the process of dividing a disk into one or more logical areas, often known as partitions, on which the user can work separately. Disk Partitioning is used for:​
@@ -241,10 +256,18 @@ sudo systemctl enable --now suricata
 ### Comparisons
 
 #### Debian vs Rocky Linux
-These distributions belong to two families:
+Debian and Rocky Linux are free Linux distributions maintained by their communities. Both work well as servers, but they use different tools to install software and manage security.
 
-- Debian family: Debian and its derivative Ubuntu. Packages are .deb files managed with apt.
-- Red Hat family: Red Hat Enterprise Linux (RHEL) and the distributions built from it or alongside it: CentOS Stream, Rocky Linux and AlmaLinux. Packages are .rpm files managed with dnf.
+Debian is an independent distribution used on servers and personal computers. Rocky Linux is designed to work like Red Hat Enterprise Linux (RHEL) and is often used in business server environments.
+
+| Feature | Debian | Rocky Linux |
+| --- | --- | --- |
+| Installing software | `apt` | `dnf` |
+| Package format | `.deb` | `.rpm` |
+| Application security | AppArmor | SELinux |
+| Firewall tool | UFW | firewalld |
+| Group for sudo access | `sudo` | `wheel` |
+| Common uses | Servers and personal computers | Business servers and systems that need RHEL compatibility |
 
 
 #### AppArmor vs SELinux
